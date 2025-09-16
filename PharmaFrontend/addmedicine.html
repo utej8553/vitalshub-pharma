@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PharmaHub - Add Medicine</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #2c5282;
+            --secondary-blue: #3182ce;
+            --light-blue: #ebf8ff;
+            --gray-dark: #2d3748;
+            --gray-light: #a0aec0;
+            --background-color: #edf2f7;
+            --card-background: #ffffff;
+            --border-color: #e2e8f0;
+            --box-shadow: rgba(0, 0, 0, 0.04);
+            --font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--background-color);
+            color: var(--gray-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 2rem;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .form-container {
+            width: 100%;
+            max-width: 800px;
+            background-color: var(--card-background);
+            padding: 2.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px var(--box-shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .form-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .form-header h2 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: var(--gray-dark);
+            margin: 0;
+        }
+
+        .form-header p {
+            color: var(--gray-light);
+            font-size: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 0;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--gray-dark);
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 1rem;
+            font-family: var(--font-family);
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--secondary-blue);
+            box-shadow: 0 0 0 3px var(--light-blue);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 2rem;
+        }
+
+        .btn-group .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .btn-group .btn.cancel-btn {
+            background-color: var(--border-color);
+            color: var(--gray-dark);
+        }
+
+        .btn-group .btn.cancel-btn:hover {
+            background-color: #d1d9e2;
+            transform: translateY(-2px);
+        }
+
+        .btn-group .btn.primary-btn {
+            background-color: var(--primary-blue);
+            color: white;
+        }
+
+        .btn-group .btn.primary-btn:hover {
+            background-color: var(--secondary-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .message {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-weight: 500;
+            padding: 0.75rem;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .message.success {
+            color: #276749;
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            color: #c53030;
+            background-color: #fed7d7;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="form-container">
+        <div class="form-header">
+            <h2>Add New Medicine</h2>
+            <p>Fill in the details for the new medicine.</p>
+        </div>
+
+        <div id="message-container" class="message"></div>
+        
+        <form id="add-medicine-form">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="name">Name</label>
+                    <input type="text" id="name" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="genericName">Generic Name</label>
+                    <input type="text" id="genericName" name="genericName" required>
+                </div>
+                <div class="form-group">
+                    <label for="manufacturer">Manufacturer</label>
+                    <input type="text" id="manufacturer" name="manufacturer" required>
+                </div>
+                <div class="form-group">
+                    <label for="dosageForm">Dosage Form</label>
+                    <input type="text" id="dosageForm" name="dosageForm" required>
+                </div>
+                <div class="form-group">
+                    <label for="quantity">Quantity</label>
+                    <input type="number" id="quantity" name="quantity" required>
+                </div>
+                <div class="form-group">
+                    <label for="expiryDate">Expiry Date</label>
+                    <input type="date" id="expiryDate" name="expiryDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="prescriptionRequired">Prescription Required?</label>
+                    <select id="prescriptionRequired" name="prescriptionRequired" required>
+                        <option value="true">Yes</option>
+                        <option value="false">No</option>
+                    </select>
+                </div>
+                <div class="form-group" style="grid-column: 1 / -1;">
+                    <label for="description">Description</label>
+                    <textarea id="description" name="description" rows="4"></textarea>
+                </div>
+            </div>
+            <div class="btn-group">
+                <button type="button" class="btn cancel-btn" onclick="window.location.href='medicinedashboard.html'">Cancel</button>
+                <button type="submit" class="btn primary-btn" id="submit-btn">Add Medicine</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('add-medicine-form');
+            const messageContainer = document.getElementById('message-container');
+            const submitBtn = document.getElementById('submit-btn');
+
+            const API_URL = 'http://localhost:8080/api/medicine';
+            const token = localStorage.getItem('jwtToken');
+
+            if (!token) {
+                console.error('Authentication token not found. Redirecting to login.');
+                window.location.href = 'pharmalogin.html';
+                return;
+            }
+
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                messageContainer.textContent = 'Adding medicine...';
+                messageContainer.style.display = 'block';
+                messageContainer.className = 'message';
+                submitBtn.disabled = true;
+
+                const formData = new FormData(form);
+                const medicineData = Object.fromEntries(formData.entries());
+                medicineData.quantity = parseInt(medicineData.quantity, 10);
+                medicineData.prescriptionRequired = medicineData.prescriptionRequired === 'true';
+
+                try {
+                    const response = await fetch(API_URL, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: JSON.stringify(medicineData)
+                    });
+                    
+                    if (response.ok) {
+                        messageContainer.textContent = 'Medicine added successfully!';
+                        messageContainer.classList.add('success');
+                        form.reset();
+                    } else {
+                        const errorMessage = await response.text();
+                        messageContainer.textContent = `Failed to add medicine: ${errorMessage}`;
+                        messageContainer.classList.remove('success');
+                        messageContainer.classList.add('error');
+                    }
+
+                } catch (error) {
+                    console.error('Error:', error);
+                    messageContainer.textContent = 'Network error. Failed to add medicine.';
+                    messageContainer.classList.remove('success');
+                    messageContainer.classList.add('error');
+                } finally {
+                    submitBtn.disabled = false;
+                }
+            });
+        });
+    </script>
+</body>
+</html>

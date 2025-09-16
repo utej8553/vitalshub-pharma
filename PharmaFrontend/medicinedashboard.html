@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PharmaHub - Medicine Inventory</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #2c5282;
+            --secondary-blue: #3182ce;
+            --light-blue: #ebf8ff;
+            --gray-dark: #2d3748;
+            --gray-light: #a0aec0;
+            --background-color: #edf2f7;
+            --card-background: #ffffff;
+            --border-color: #e2e8f0;
+            --box-shadow: rgba(0, 0, 0, 0.04);
+            --font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--background-color);
+            color: var(--gray-dark);
+            margin: 0;
+            padding: 2rem;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: var(--card-background);
+            padding: 2.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px var(--box-shadow);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h2 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: var(--gray-dark);
+            margin: 0;
+        }
+
+        .header button {
+            padding: 0.75rem 1.5rem;
+            background-color: var(--primary-blue);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s ease-in-out, transform 0.2s ease;
+        }
+
+        .header button:hover {
+            background-color: var(--secondary-blue);
+            transform: translateY(-2px);
+        }
+
+        .search-container {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-container input {
+            flex-grow: 1;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .search-container input:focus {
+            outline: none;
+            border-color: var(--secondary-blue);
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .medicine-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .medicine-table thead tr {
+            background-color: var(--background-color);
+        }
+
+        .medicine-table th, .medicine-table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .medicine-table th {
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            color: var(--gray-light);
+        }
+
+        .medicine-table td {
+            color: var(--gray-dark);
+        }
+
+        .medicine-table .actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .medicine-table .actions button {
+            padding: 0.5rem;
+            background: none;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .medicine-table .actions button.edit-btn {
+            color: var(--primary-blue);
+        }
+
+        .medicine-table .actions button.delete-btn {
+            color: #e53e3e;
+        }
+
+        .medicine-table .actions button:hover {
+            background-color: var(--light-blue);
+            transform: translateY(-2px);
+        }
+
+        .medicine-table .actions button.delete-btn:hover {
+            background-color: #fbd3d3;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 2rem;
+            color: var(--gray-light);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h2>Medicine Inventory</h2>
+        <button id="add-medicine-btn">Add New Medicine</button>
+    </div>
+
+    <div class="search-container">
+        <input type="text" id="search-input" placeholder="Search for medicines...">
+        <button id="search-btn">Search</button>
+    </div>
+
+    <div class="table-container">
+        <table class="medicine-table">
+            <thead>
+            <tr>
+                <th>Name</th>
+                <th>Generic Name</th>
+                <th>Manufacturer</th>
+                <th>Quantity</th>
+                <th>Expiry Date</th>
+                <th>Prescription Req.</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody id="medicine-list">
+            </tbody>
+        </table>
+    </div>
+
+    <p id="no-data-msg" class="no-data" style="display:none;">Your inventory is empty. Add a new medicine to get started.</p>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const API_URL = 'http://localhost:8080/api/medicine';
+        const token = localStorage.getItem('jwtToken');
+
+        const medicineList = document.getElementById('medicine-list');
+        const noDataMsg = document.getElementById('no-data-msg');
+        const addMedicineBtn = document.getElementById('add-medicine-btn');
+        const searchInput = document.getElementById('search-input');
+        const searchBtn = document.getElementById('search-btn');
+
+        if (!token) {
+            console.error('Authentication token not found. Redirecting to login.');
+            window.location.href = 'pharmalogin.html';
+            return;
+        }
+
+        if (addMedicineBtn) {
+            addMedicineBtn.addEventListener('click', () => {
+                window.location.href = 'addmedicine.html';
+            });
+        }
+
+        // Event listener for the search button
+        if (searchBtn) {
+            searchBtn.addEventListener('click', () => {
+                const keyword = searchInput.value;
+                fetchAndDisplayMedicines(keyword);
+            });
+        }
+
+        // Add event listener for "Enter" key in the search input
+        if (searchInput) {
+            searchInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    const keyword = searchInput.value;
+                    fetchAndDisplayMedicines(keyword);
+                }
+            });
+        }
+
+        function renderMedicines(medicines) {
+            medicineList.innerHTML = '';
+            if (medicines.length === 0) {
+                noDataMsg.textContent = 'No medicines found. Try a different search.';
+                noDataMsg.style.display = 'block';
+                return;
+            }
+            noDataMsg.style.display = 'none';
+
+            medicines.forEach(medicine => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                        <td>${medicine.name}</td>
+                        <td>${medicine.genericName}</td>
+                        <td>${medicine.manufacturer}</td>
+                        <td>${medicine.quantity}</td>
+                        <td>${medicine.expiryDate}</td>
+                        <td>${medicine.prescriptionRequired ? 'Yes' : 'No'}</td>
+                        <td class="actions">
+                            <button class="edit-btn" data-id="${medicine.medicineId}">Edit</button>
+                            <button class="delete-btn" data-id="${medicine.medicineId}">Delete</button>
+                        </td>
+                    `;
+                medicineList.appendChild(row);
+            });
+            setupButtonListeners();
+        }
+
+        function setupButtonListeners() {
+            document.querySelectorAll('.edit-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const medicineId = e.target.dataset.id;
+                    window.location.href = `updatemedicine.html?id=${medicineId}`;
+                });
+            });
+
+            document.querySelectorAll('.delete-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const medicineId = e.target.dataset.id;
+                    if (confirm('Are you sure you want to delete this medicine?')) {
+                        deleteMedicine(medicineId);
+                    }
+                });
+            });
+        }
+
+        async function deleteMedicine(id) {
+            try {
+                const response = await fetch(`${API_URL}/${id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (response.ok) {
+                    alert('Medicine deleted successfully!');
+                    fetchAndDisplayMedicines();
+                } else {
+                    const errorMessage = await response.text();
+                    alert(`Error deleting medicine: ${errorMessage}`);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Network error. Failed to delete medicine.');
+            }
+        }
+
+        async function fetchAndDisplayMedicines(keyword = '') {
+            let url = `${API_URL}`;
+            if (keyword) {
+                url = `${API_URL}/search?keyword=${encodeURIComponent(keyword)}`;
+            }
+
+            try {
+                const response = await fetch(url, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (!response.ok) {
+                    if (response.status === 403) {
+                        console.error('Forbidden access. Token might be invalid or expired.');
+                        alert('Session expired. Please log in again.');
+                        window.location.href = 'pharmalogin.html';
+                    }
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const medicines = await response.json();
+                renderMedicines(medicines);
+            } catch (error) {
+                console.error('Error fetching medicines:', error);
+                noDataMsg.textContent = 'Failed to load inventory. Please try again later.';
+                noDataMsg.style.display = 'block';
+            }
+        }
+
+        fetchAndDisplayMedicines(); // Initial fetch
+    });
+</script>
+</body>
+</html>
